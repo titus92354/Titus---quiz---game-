@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Titus Quiz Game</title>
+<style>
+body { background: #1a1a2e; color: white; font-family: sans-serif; text-align: center; padding: 20px; }
+.box { background: #16213e; max-width: 400px; margin: auto; padding: 20px; border-radius: 20px; }
+button { width: 100%; padding: 14px; margin: 6px 0; font-size: 18px; border: none; border-radius: 12px; background: #0f3460; color: white; }
+button:active { background: #e94560; }
+.next { background: #e94560; }
+.restart { background: #533483; }
+.timer-bar { background: #333; height: 12px; border-radius: 10px; overflow: hidden; }
+#timerFill { background: #00ff88; height: 100%; width: 100%; }
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🇰🇪 TITUS QUIZ GAME</h2>
+<p id="score">Score: 0</p>
+<div class="timer-bar"><div id="timerFill"></div></div>
+<p id="timerText">⏰ 15s</p>
+<p id="question">Loading...</p>
+<button onclick="checkAnswer(0)" id="btn0">Option 1</button>
+<button onclick="checkAnswer(1)" id="btn1">Option 2</button>
+<button onclick="checkAnswer(2)" id="btn2">Option 3</button>
+<button onclick="checkAnswer(3)" id="btn3">Option 4</button>
+<p id="result"></p>
+<button onclick="nextQuestion()" class="next">Next ➡️</button>
+<button onclick="restartGame()" class="restart">🔄 Play Again</button>
+</div>
+<script>
+let questions = [
+  { q: "What is the capital of Kenya?", options: ["Mombasa","Nairobi","Kisumu","Nakuru"], answer: 1 },
+  { q: "Which team won the 2022 World Cup?", options: ["France","Brazil","Argentina","England"], answer: 2 },
+  { q: "How many counties in Kenya?", options: ["45","47","50","32"], answer: 1 },
+  { q: "What is 15 + 15?", options: ["20","25","30","35"], answer: 2 },
+  { q: "Which animal is on Kenya coat of arms?", options: ["Elephant","Lion","Leopard","Rhino"], answer: 1 },
+  { q: "Which county is Bomet in?", options: ["Rift Valley","Nyanza","Central","Coast"], answer: 0 },
+  { q: "Who is the current President of Kenya?", options: ["Uhuru Kenyatta","William Ruto","Raila Odinga","Kalonzo"], answer: 1 },
+  { q: "Which club does Victor Wanyama play for?", options: ["Arsenal","Tottenham","Man City","Chelsea"], answer: 1 },
+  { q: "What is the largest lake in Kenya?", options: ["Naivasha","Baringo","Turkana","Victoria"], answer: 3 },
+  { q: "What colour is the Kenyan flag middle stripe?", options: ["Red","Black","Green","White"], answer: 0 }
+];
+let current = 0; let score = 0; let timeLeft = 15; let timer;
+function playSound(ok){ let ctx = new (window.AudioContext || window.webkitAudioContext)(); let o = ctx.createOscillator(); o.frequency.value = ok ? 600 : 200; o.connect(ctx.destination); o.start(); setTimeout(()=>o.stop(), 200); }
+function startTimer(){ clearInterval(timer); timeLeft = 15; timer = setInterval(()=>{ timeLeft--; document.getElementById('timerText').innerText = '⏰ ' + timeLeft + 's'; document.getElementById('timerFill').style.width = (timeLeft/15*100)+'%'; if(timeLeft <= 0){ clearInterval(timer); document.getElementById('result').innerText = '⏰ Time Up!'; } },1000); }
+function showQuestion(){ document.getElementById('question').innerText = (current+1) + ". " + questions[current].q; for(let i=0;i<4;i++){ document.getElementById('btn'+i).innerText = questions[current].options[i]; } document.getElementById('result').innerText = ''; document.getElementById('timerText').innerText = '⏰ 15s'; startTimer(); }
+function checkAnswer(choice){ clearInterval(timer); if(choice === questions[current].answer){ document.getElementById('result').innerText = '✅ Correct!'; score++; playSound(true); document.getElementById('score').innerText = 'Score: ' + score; } else { document.getElementById('result').innerText = '❌ Wrong! Answer was: ' + questions[current].options[questions[current].answer]; playSound(false); } }
+function nextQuestion(){ current++; if(current >= questions.length){ clearInterval(timer); document.getElementById('question').innerText = '🏆 Game Over! Final Score: ' + score + ' / ' + questions.length; return; } showQuestion(); }
+function restartGame(){ current=0; score=0; document.getElementById('score').innerText='Score: 0'; showQuestion(); }
+showQuestion();
+</script>
+</body>
+  </html>
